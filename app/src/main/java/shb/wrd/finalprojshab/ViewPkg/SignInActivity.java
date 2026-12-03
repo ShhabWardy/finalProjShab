@@ -43,6 +43,15 @@ public class SignInActivity extends AppCompatActivity {
         etPassword2=findViewById(R.id.etPassword2);
         btnLogIn=findViewById(R.id.btnLogIn);
         btnREGISTER2=findViewById(R.id.btnREGISTER2);
+        btnREGISTER2.setOnClickListener(new View.OnClickListener()
+        {
+            @Override
+            public void onClick(View view)
+            {
+                Intent intent = new Intent(SignInActivity.this, activity_register.class);
+                startActivity(intent);
+            }
+        });
         btnLogIn.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View view) {

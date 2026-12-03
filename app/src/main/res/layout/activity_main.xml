@@ -13,13 +13,15 @@
         android:id="@+id/btnAddTaskScreen"
         android:layout_width="match_parent"
         android:layout_height="50dp"
-        android:text="Add New Task" />
+        android:text="Sign In"
+        android:textSize="18dp" />
 
     <Button
         android:id="@+id/btnRegisterScreen"
         android:layout_width="match_parent"
         android:layout_height="50dp"
         android:onClick="onClick2"
-        android:text="Register User" />
+        android:text="CREATE ACCOUNT"
+        android:textSize="18sp" />
 
 </LinearLayout>
