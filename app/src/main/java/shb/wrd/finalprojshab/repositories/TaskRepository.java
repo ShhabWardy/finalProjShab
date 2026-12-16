@@ -11,14 +11,12 @@ import shb.wrd.finalprojshab.model.MyTaskTable.MyTask;
 import shb.wrd.finalprojshab.model.MyTaskTable.MyTaskQuery;
 
 /**
-        * مستودع المهام (MyTask) يعمل كطبقة وسيطة ومنظمة للوصول إلى بيانات المهام (TaskRepository).
-        * يقوم بفصل قاعدة بيانات
-* Room  و {@link MyTaskQuery}
-        * عن بقية أجزاء التطبيق (ViewModels).
-        */
+ * مستودع المهام (MyTask) يعمل كطبقة وسيطة ومنظمة للوصول إلى بيانات المهام (TaskRepository).
+ * يقوم بفصل قاعدة بيانات Room و {@link MyTaskQuery} عن بقية أجزاء التطبيق (ViewModels).
+ */
 public class TaskRepository {
-    private  MyTaskQuery taskQuery;//واجهة الاستعلامات
-    private  LiveData<List<MyTask>> allTasks;//مبنى معطيات يحوي جميع المهلام المستخرجة
+    private final MyTaskQuery taskQuery;//واجهة الاستعلامات
+    private final LiveData<List<MyTask>> allTasks;//مبنى معطيات يحوي جميع المهام المستخرجة
 
     /**
      * منشئ الكلاس (Constructor).
@@ -31,8 +29,9 @@ public class TaskRepository {
         taskQuery = db.getMyTaskQuery();
         allTasks = taskQuery.getAllTasks();
     }
+
     /**
-     *LiveData جلب جميع المهام الموجودة في قاعدة البيانات كـ.
+     * جلب جميع المهام الموجودة في قاعدة البيانات كـ LiveData.
      *
      * @return قائمة بجميع المهام المحدثة تلقائياً.
      */
@@ -40,15 +39,15 @@ public class TaskRepository {
         return allTasks;
     }
 
-//    /**
-//     * جلب المهام المرتبطة بمعرف مستخدم معين (User ID).
-//     *
-//     * @param userId معرف المستخدم المراد جلب مهامه.
-//     * @return قائمة المهام الخاصة بالمستخدم المحدد.
-//     */
-//    public LiveData<List<MyTask>> getTasksByUserId(long userId) {
-//        return taskQuery.getTasksByUserId(userId);
-//    }
+    /**
+     * جلب المهام المرتبطة بمعرف مستخدم معين (User ID).
+     *
+     * @param userid معرف المستخدم المراد جلب مهامه.
+     * @return قائمة المهام الخاصة بالمستخدم المحدد.
+     */
+    public LiveData<List<MyTask>> getTasksByUserId(long userid) {
+        return taskQuery.getAllTaskOrderBy(userid);
+    }
 
     /**
      * جلب مهمة معينة بناءً على معرفها الفريد (Task ID).
@@ -57,7 +56,6 @@ public class TaskRepository {
      * @return كائن المهمة المطلوب.
      */
     public LiveData<MyTask> getTaskById(long taskId) {
-
         return taskQuery.getTaskById(taskId);
     }
 
@@ -71,57 +69,6 @@ public class TaskRepository {
         return taskQuery.getTasksByTitle(title);
     }
 
-//    /**
-//     * البحث عن المهام التي تتطابق أوصافها مع النص المدخل.
-//     *
-//     * @param description النص أو الكلمة المراد البحث عنها في الوصف.
-//     * @return قائمة المهام المطابقة.
-//     */
-//    public LiveData<List<MyTask>> getTasksByDescription(String description) {
-//        return taskQuery.getTasksByDescription(description);
-//    }
-
-    /**
-     * جلب المهام المفلترة حسب مستوى الأولوية.
-     *
-     * @param priority مستوى الأولوية المطلوب.
-     * @return قائمة المهام ذات الأولوية المحددة.
-     */
-    public LiveData<List<MyTask>> getTasksByPriority(int priority) {
-        return taskQuery.getTasksByPriority(priority);
-    }
-
-    public LiveData<List<MyTask>> getTasksByUserId(long userId){
-        return taskQuery.getAllTaskOrderBy(userId);
-    }
-
-//    /**
-//     * جلب المهام الخاصة بمستخدم معين والتي تتطابق مع عنوان معين.
-//     *
-//     * @param userId معرف المستخدم.
-//     * @param title  عنوان المهمة للبحث.
-//     * @return قائمة المهام المطابقة.
-//     */
-//    public LiveData<List<MyTask>> getTasksByUserIdAndTitle(long userId, String title) {
-//        return taskQuery.getTasksByUserIdAndTitle(userId, title);
-//    }
-
-    /**
-     * إدراج مهمة أو عدة مهمات جديدة في قاعدة البيانات.
-     *
-     * @param tasks المهام المراد إضافتها.
-     */
-    public void insert(MyTask... tasks) {
-        taskQuery.insertTask(tasks);
-    }
-
-    /**
-     * تحديث بيانات مهمة محددة (العنوان، الوصف، والأولوية) باستخدام معرف المهمة.
-     * @param m
-     */    public void updateTask(MyTask m) {
-
-        taskQuery.updateTask(m);
-    }
     /**
      * البحث عن المهام التي تتطابق أوصافها مع النص المدخل.
      *
@@ -132,8 +79,15 @@ public class TaskRepository {
         return taskQuery.getTasksByDescription(description);
     }
 
-
-
+    /**
+     * جلب المهام المفلترة حسب مستوى الأولوية.
+     *
+     * @param priority مستوى الأولوية المطلوب.
+     * @return قائمة المهام ذات الأولوية المحددة.
+     */
+    public LiveData<List<MyTask>> getTasksByPriority(int priority) {
+        return taskQuery.getTasksByPriority(priority);
+    }
 
     /**
      * جلب المهام الخاصة بمستخدم معين والتي تتطابق مع عنوان معين.
@@ -146,8 +100,14 @@ public class TaskRepository {
         return taskQuery.getTasksByUserIdAndTitle(userId, title);
     }
 
-
-
+    /**
+     * إدراج مهمة أو عدة مهمات جديدة في قاعدة البيانات.
+     *
+     * @param tasks المهام المراد إضافتها.
+     */
+    public void insert(MyTask... tasks) {
+        taskQuery.insert(tasks);
+    }
 
     /**
      * تحديث مهمة أو عدة مهمات في قاعدة البيانات.
@@ -158,6 +118,17 @@ public class TaskRepository {
         taskQuery.update(tasks);
     }
 
+    /**
+     * تحديث بيانات مهمة محددة (العنوان، الوصف، والأولوية) باستخدام معرف المهمة.
+     *
+     * @param taskId      معرف المهمة المراد تعديلها.
+     * @param title       العنوان الجديد.
+     * @param description الوصف الجديد.
+     * @param priority    الأولوية الجديدة.
+     */
+    public void updateTask(long taskId, String title, String description, int priority) {
+        taskQuery.updateTask(taskId, title, description, priority);
+    }
 
     /**
      * حذف مهمة أو عدة مهمات من قاعدة البيانات.
@@ -167,7 +138,6 @@ public class TaskRepository {
     public void delete(MyTask... tasks) {
         taskQuery.delete(tasks);
     }
-
 
     /**
      * حذف مهمة محددة باستخدام معرفها الفريد (Task ID).

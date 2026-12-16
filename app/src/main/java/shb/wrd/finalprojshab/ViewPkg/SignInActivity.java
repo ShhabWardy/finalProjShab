@@ -69,6 +69,14 @@ public class SignInActivity extends AppCompatActivity {
         if (email.isEmpty()) {
             etEmailAddress.setError("Email is required");
             etEmailAddress.requestFocus();
+        }   else if (!android.util.Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            etEmailAddress.setError("Please enter a valid email address");
+            etEmailAddress.requestFocus();
+            return;
+        }
+        else if (password.length() < 6) {
+            etPassword2.setError("Password must be at least 6 characters long");
+            etPassword2.requestFocus();
             return;
         }
 
@@ -78,15 +86,20 @@ public class SignInActivity extends AppCompatActivity {
             return;
         }
 
-        MyUser user = userViewModel.logIn(email, password);
-        if (user != null) {
-            Toast.makeText(this, "Welcome, " + user.getFullName(), Toast.LENGTH_SHORT).show();
+        userViewModel.login(email, password).observe(this, user ->
+        {
+            if (user != null) {
+                Toast.makeText(this, "Welcome, " + user.getFullName(), Toast.LENGTH_SHORT).show();
+                Intent intent = new Intent(SignInActivity.this, MainActivity.class);
+                startActivity(intent);
+                finish();
 
-            Intent intent = new Intent(SignInActivity.this, MainActivity.class);
-            startActivity(intent);
-            finish();
-        } else {
-            Toast.makeText(this, "Invalid email or password", Toast.LENGTH_SHORT).show();
-        }
+            } else {
+                Toast.makeText(this, "Invalid email or password", Toast.LENGTH_SHORT).show();
+            }
+        });
+
     }
+
+
 }

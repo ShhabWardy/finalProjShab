@@ -2,6 +2,8 @@ package shb.wrd.finalprojshab.repositories;
 
 import android.app.Application;
 
+import androidx.lifecycle.LiveData;
+
 import java.util.List;
 
 import shb.wrd.finalprojshab.model.AppDataBase;
@@ -10,13 +12,11 @@ import shb.wrd.finalprojshab.model.MyUserTable.MyUserQuery;
 
 /**
  * مستودع المستخدمين (MyUser) يعمل كطبقة وسيطة ومنظمة للوصول إلى بيانات المستخدمين (UserRepository).
- * يقوم بفصل قاعدة بيانات
- * Room و {@link MyUserQuery}
- * عن بقية أجزاء التطبيق (ViewModels).
+ * يقوم بفصل قاعدة بيانات Room و {@link MyUserQuery} عن بقية أجزاء التطبيق (ViewModels).
  */
 public class UserRepository {
-    private MyUserQuery userQuery; // واجهة الاستعلامات
-    private List<MyUser> allUsers; // مبنى معطيات يحوي جميع المستخدمين المستخرجين
+    private final MyUserQuery userQuery; // واجهة الاستعلامات
+    private final LiveData<List<MyUser>> allUsers; // قائمة جميع المستخدمين المحدثة كـ LiveData
 
     /**
      * منشئ الكلاس (Constructor).
@@ -27,91 +27,100 @@ public class UserRepository {
     public UserRepository(Application application) {
         AppDataBase db = AppDataBase.getDB(application);
         userQuery = db.getMyUserQuery();
-        allUsers = userQuery.getAll();
+        allUsers = userQuery.getAllUsers();
     }
 
     /**
-     * جلب جميع المستخدمين الموجودين في قاعدة البيانات.
+     * جلب جميع المستخدمين الموجودين في قاعدة البيانات كـ LiveData.
      *
-     * @return قائمة بجميع المستخدمين.
+     * @return قائمة بجميع المستخدمين المحدثة تلقائياً.
      */
-    public List<MyUser> getAll() {
+    public LiveData<List<MyUser>> getAllUsers() {
         return allUsers;
     }
 
     /**
-     * استخراج مستعمل حسب الأرقام المميزة له (userIds).
+     * جلب جميع المستخدمين كقائمة عادية (List).
      *
-     * @param userIds مصفوفة المعرفات الخاصة بالمستخدمين.
-     * @return قائمة المستخدمين المطابقين للمعرفات.
+     * @return قائمة بجميع المستخدمين.
      */
-    public List<MyUser> loadAllByIds(int[] userIds) {
-        return userQuery.loadAllByIds(userIds);
+    public List<MyUser> getAll() {
+        return userQuery.getAll();
     }
 
     /**
-     * فحص ما إذا كان المستخدم موجوداً بناءً على البريد الإلكتروني وكلمة السر.
+     * جلب مستخدم محدد بناءً على معرّفه الفريد (keyid).
      *
-     * @param myEmail البريد الإلكتروني للمستخدم.
-     * @param myPassw كلمة السر للمستخدم.
-     * @return كائن المستخدم إذا وجد، أو null إذا لم يوجد.
+     * @param userId معرف المستخدم.
+     * @return كائن المستخدم المطلوب كـ LiveData.
      */
-    public MyUser checkEmailPassw(String myEmail, String myPassw) {
-        return userQuery.checkEmailPassw(myEmail, myPassw);
+    public LiveData<MyUser> getUserById(long userId) {
+        return userQuery.getUserById(userId);
     }
 
     /**
-     * فحص ما إذا كان البريد الإلكتروني مستخدماً من قبل.
+     * التحقق من وجود المستخدم بواسطة البريد الإلكتروني وكلمة المرور (تسجيل الدخول).
      *
-     * @param myEmail البريد الإلكتروني المراد فحصه.
-     * @return كائن المستخدم إذا كان البريد مسجلاً، أو null إذا لم يكن مسجلاً.
+     * @param email    البريد الإلكتروني للمستخدم.
+     * @param password كلمة المرور.
+     * @return كائن المستخدم في حال تطابق البيانات أو null إذا لم يوجد.
      */
-    public MyUser checkEmail(String myEmail) {
-        return userQuery.checkEmail(myEmail);
+    public LiveData<MyUser> checkEmailPassw(String email, String password) {
+        return userQuery.checkEmailPassw(email, password);
     }
 
     /**
-     * إدراج مستخدم واحد أو عدة مستخدمين في قاعدة البيانات.
+     * التحقق من وجود البريد الإلكتروني مسبقاً في قاعدة البيانات.
      *
-     * @param users المستخدمين المراد إضافتهم.
+     * @param email البريد الإلكتروني المراد فصحه.
+     * @return كائن المستخدم إن وجد أو null.
+     */
+    public MyUser checkEmail(String email) {
+        return userQuery.checkEmail(email);
+    }
+
+    /**
+     * إدراج مستخدم جديد في قاعدة البيانات.
+     *
+     * @param user المستخدم المراد إضافته.
+     */
+    public void insert(MyUser user) {
+        userQuery.insert(user);
+    }
+
+    /**
+     * إدراج مجموعة من المستخدمين في قاعدة البيانات.
+     *
+     * @param users المستخدمون المراد إضافتهم.
      */
     public void insertAll(MyUser... users) {
         userQuery.insertAll(users);
     }
 
     /**
-     * إدراج مستخدم واحد في قاعدة البيانات.
+     * تحديث بيانات مستخدم أو مجموعة مستخدمين.
      *
-     * @param myUser كائن المستخدم المراد إضافته.
+     * @param users المستخدمون المراد تحديث بياناتهم.
      */
-    public void insert(MyUser myUser) {
-        userQuery.insert(myUser);
+    public void update(MyUser... users) {
+        userQuery.update(users);
     }
 
     /**
-     * تحديث مستخدم أو مجموعة مستخدمين في قاعدة البيانات.
+     * حذف مستخدم أو مجموعة مستخدمين من قاعدة البيانات.
      *
-     * @param values المستخدمين المراد تحديث بياناتهم.
+     * @param users المستخدمون المراد حذفهم.
      */
-    public void update(MyUser... values) {
-        userQuery.update(values);
+    public void delete(MyUser... users) {
+        userQuery.delete(users);
     }
 
     /**
-     * حذف مستخدم محدد من قاعدة البيانات.
+     * حذف مستخدم بواسطة معرفه الفريد (id).
      *
-     * @param user كائن المستخدم المراد حذفه.
+     * @param id معرف المستخدم المراد حذفه.
      */
-    public void delete(MyUser user) {
-        userQuery.delete(user);
-    }
-
-    /**
-     * حذف مستخدم حسب المعرف الفريد (ID).
-     *
-     * @param id المعرف الفريد للمستخدم المراد حذفه.
-     */
-    public void delete(int id) {
-        userQuery.delete(id);
+    public void deleteById(int id) {
+        userQuery.deleteById(id);
     }
 }

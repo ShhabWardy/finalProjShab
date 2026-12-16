@@ -4,6 +4,7 @@ import android.app.Application;
 
 import androidx.annotation.NonNull;
 import androidx.lifecycle.AndroidViewModel;
+import androidx.lifecycle.LiveData;
 
 import java.util.List;
 
@@ -11,108 +12,105 @@ import shb.wrd.finalprojshab.model.MyUserTable.MyUser;
 import shb.wrd.finalprojshab.repositories.UserRepository;
 
 /**
- * نموذج عرض المستخدمين (UserViewModel) مسئول عن تجهيز وإدارة البيانات المتعلقة بالمستخدمين (MyUser) لصالح واجهات المستخدم (Views/Activities).
- * يقوم بالاحتفاظ بالبيانات وتجاوز عمليات إعادة إنشاء النشاط (Configuration Changes) مثل دوران الشاشة،
- * ويتعامل مع {@link UserRepository} لتنفيذ العمليات المختلفة.
+ * نموذج عرض المستخدمين (UserViewModel) مسئول عن إدارة بيانات المستخدمين (MyUser) لصالح واجهات المستخدم (Views/Activities).
+ * يتعامل مع {@link UserRepository} لتنفيذ العمليات المختلفة الخاصة بالمستخدمين.
  */
 public class UserViewModel extends AndroidViewModel {
     private final UserRepository repository;
-    private final List<MyUser> allUsers;
+    private final LiveData<List<MyUser>> allUsers;
 
     /**
      * منشئ الكلاس (Constructor).
-     * يقوم بتهيئة المستودع (UserRepository) وجلب قائمة جميع المستخدمين الأولية.
      *
-     * @param application سياق التطبيق (Application Context) الممرر للـ AndroidViewModel.
+     * @param application سياق التطبيق الممرر لـ AndroidViewModel.
      */
     public UserViewModel(@NonNull Application application) {
         super(application);
         repository = new UserRepository(application);
-        allUsers = repository.getAll();
+        allUsers = repository.getAllUsers();
     }
 
     /**
-     * جلب جميع المستخدمين الموجودين في قاعدة البيانات.
+     * جلب جميع المستخدمين كـ LiveData لمراقبتهم من واجهة المستخدم.
      *
-     * @return قائمة بجميع المستخدمين.
+     * @return قائمة بجميع المستخدمين المحدثة تلقائياً.
      */
-    public List<MyUser> getAllUsers() {
+    public LiveData<List<MyUser>> getAllUsers() {
         return allUsers;
     }
 
     /**
-     * استخراج مستعمل حسب الأرقام المميزة له (userIds).
+     * جلب قائمة جميع المستخدمين مباشرة.
      *
-     * @param userIds مصفوفة المعرفات الخاصة بالمستخدمين.
-     * @return قائمة المستخدمين المطابقين للمعرفات.
+     * @return قائمة المستعملين.
      */
-    public List<MyUser> loadAllByIds(int[] userIds) {
-        return repository.loadAllByIds(userIds);
+    public List<MyUser> getAll() {
+        return repository.getAll();
     }
 
     /**
-     * فحص ما إذا كان المستخدم موجوداً بناءً على البريد الإلكتروني وكلمة السر.
+     * جلب مستخدم محدد بناءً على معرفه (userId).
      *
-     * @param myEmail البريد الإلكتروني للمستخدم.
-     * @param myPassw كلمة السر للمستخدم.
-     * @return كائن المستخدم إذا وجد، أو null إذا لم يوجد.
+     * @param userId معرف المستخدم.
+     * @return كائن المستخدم كـ LiveData.
      */
-    public MyUser logIn(String myEmail, String myPassw) {
-        return repository.checkEmailPassw(myEmail, myPassw);
+    public LiveData<MyUser> getUserById(long userId) {
+        return repository.getUserById(userId);
     }
 
     /**
-     * فحص ما إذا كان البريد الإلكتروني مستخدماً من قبل.
+     * التحقق من البريد الإلكتروني وكلمة المرور (تسجيل الدخول).
      *
-     * @param myEmail البريد الإلكتروني المراد فحصه.
-     * @return كائن المستخدم إذا كان البريد مسجلاً، أو null إذا لم يكن مسجلاً.
+     * @param email البريد الإلكتروني.
+     * @param password كلمة المرور.
+     * @return كائن المستخدم إن وجد أو null.
      */
-    public MyUser checkEmail(String myEmail) {
-        return repository.checkEmail(myEmail);
+    public LiveData<MyUser> login(String email, String password) {
+        return repository.checkEmailPassw(email, password);
     }
 
     /**
-     * إدراج مستخدم واحد في قاعدة البيانات.
+     * التحقق من وجود البريد الإلكتروني مسبقاً.
      *
-     * @param myUser كائن المستخدم المراد إضافته.
+     * @param email البريد الإلكتروني.
+     * @return كائن المستخدم إن وجد أو null.
      */
-    public void insert(MyUser myUser) {
-        repository.insert(myUser);
+    public MyUser checkEmail(String email) {
+        return repository.checkEmail(email);
     }
 
     /**
-     * إدراج مستخدم واحد أو عدة مستخدمين في قاعدة البيانات.
+     * إدراج مستخدم جديد.
      *
-     * @param users المستخدمين المراد إضافتهم.
+     * @param user المستخدم المراد إضافته.
      */
-    public void insertAll(MyUser... users) {
-        repository.insertAll(users);
-    }
+    public void insert(MyUser user) {repository.insert(user);}
 
     /**
-     * تحديث مستخدم أو مجموعة مستخدمين في قاعدة البيانات.
+     * إدراج مجموعة مستخدمين.
      *
-     * @param values المستخدمين المراد تحديث بياناتهم.
+     * @param users المستخدمون المراد إضافتهم.
      */
-    public void update(MyUser... values) {
-        repository.update(values);
-    }
+    public void insertAll(MyUser... users) {repository.insertAll(users);}
 
     /**
-     * حذف مستخدم محدد من قاعدة البيانات.
+     * تحديث بيانات مستخدم أو مجموعة مستخدمين.
      *
-     * @param user كائن المستخدم المراد حذفه.
+     * @param users المستخدمون المراد تحديث بياناتهم.
      */
-    public void delete(MyUser user) {
-        repository.delete(user);
-    }
+    public void update(MyUser... users) {repository.update(users);}
 
     /**
-     * حذف مستخدم حسب المعرف الفريد (ID).
+     * حذف مستخدم أو مجموعة مستخدمين.
      *
-     * @param id المعرف الفريد للمستخدم المراد حذفه.
+     * @param users المستخدمون المراد حذفهم.
      */
-    public void delete(int id) {
-        repository.delete(id);
-    }
+    public void delete(MyUser... users) {repository.delete(users);}
+
+    /**
+     * حذف مستخدم بواسطة معرفه.
+     *
+     * @param id معرف المستخدم المراد حذفه.
+     */
+    public void deleteById(int id) {repository.deleteById(id);}
 }
