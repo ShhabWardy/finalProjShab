@@ -126,8 +126,8 @@ public class TaskRepository {
      * @param description الوصف الجديد.
      * @param priority    الأولوية الجديدة.
      */
-    public void updateTask(long taskId, String title, String description, int priority) {
-        taskQuery.updateTask(taskId, title, description, priority);
+    public void updateTask(MyTask... tasks) {
+        taskQuery.updateTask(tasks);
     }
 
     /**

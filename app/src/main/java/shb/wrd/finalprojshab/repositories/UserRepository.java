@@ -40,15 +40,6 @@ public class UserRepository {
     }
 
     /**
-     * جلب جميع المستخدمين كقائمة عادية (List).
-     *
-     * @return قائمة بجميع المستخدمين.
-     */
-    public List<MyUser> getAll() {
-        return userQuery.getAll();
-    }
-
-    /**
      * جلب مستخدم محدد بناءً على معرّفه الفريد (keyid).
      *
      * @param userId معرف المستخدم.
@@ -63,7 +54,7 @@ public class UserRepository {
      *
      * @param email    البريد الإلكتروني للمستخدم.
      * @param password كلمة المرور.
-     * @return كائن المستخدم في حال تطابق البيانات أو null إذا لم يوجد.
+     * @return كائن المستخدم كـ LiveData.
      */
     public LiveData<MyUser> checkEmailPassw(String email, String password) {
         return userQuery.checkEmailPassw(email, password);
@@ -72,10 +63,10 @@ public class UserRepository {
     /**
      * التحقق من وجود البريد الإلكتروني مسبقاً في قاعدة البيانات.
      *
-     * @param email البريد الإلكتروني المراد فصحه.
-     * @return كائن المستخدم إن وجد أو null.
+     * @param email البريد الإلكتروني المراد فحصه.
+     * @return كائن المستخدم كـ LiveData.
      */
-    public MyUser checkEmail(String email) {
+    public LiveData<MyUser> checkEmail(String email) {
         return userQuery.checkEmail(email);
     }
 
@@ -120,7 +111,7 @@ public class UserRepository {
      *
      * @param id معرف المستخدم المراد حذفه.
      */
-    public void deleteById(int id) {
+    public void deleteById(long id) {
         userQuery.deleteById(id);
     }
 }

@@ -139,8 +139,8 @@ public class TaskViewModel extends AndroidViewModel {
      * @param description الوصف الجديد.
      * @param priority    الأولوية الجديدة.
      */
-    public void updateTask(long taskId, String title, String description, int priority) {
-        repository.updateTask(taskId, title, description, priority);
+    public void updateTask(MyTask... tasks) {
+        repository.updateTask(tasks);
     }
 
 
